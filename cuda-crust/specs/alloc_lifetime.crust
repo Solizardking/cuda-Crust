@@ -1,0 +1,26 @@
+// Crust chain spec: CUDA buffer allocation lifetimes, model-level.
+//
+// The obligations are statements about the Lean execution model in
+// model/Cuda.lean (Crust.Cuda), not about any deployed CUDA program
+// or driver. The discipline modeled is the one the cuda-rust runtime
+// implements with access leases and completion-bound retirement in
+// cuda-core: memory is never released while accepted work may still
+// touch it, and a freed buffer is never usable again.
+spec alloc_lifetime {
+  chain cuda;
+
+  obligation free_refused_while_borrowed {
+    statement: "(stLaunched >>= fun st => free st 0) = none";
+    proof: "by decide";
+  }
+
+  obligation freed_buffer_not_launchable {
+    statement: "(stFreed >>= fun st => launch st 0 [(0, true)]) = none";
+    proof: "by decide";
+  }
+
+  obligation free_requires_no_live_borrows {
+    statement: "∀ (st : State) (b : Nat) (st' : State), free st b = some st' → liveBorrows st b = []";
+    proof: "by intro st b st' h; exact free_some_live_borrows st b st' h";
+  }
+}

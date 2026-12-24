@@ -1,0 +1,23 @@
+{
+  "chain": "cuda",
+  "fidelity": "model-level",
+  "obligations": [
+    {
+      "fidelity": "model-level",
+      "name": "event_completion_covers_launch",
+      "proof": "provided",
+      "statement": "∀ (st : State) (lid eid : Nat), (getLaunch st lid).stream = (getEvent st eid).stream → (getLaunch st lid).seq ≤ (getEvent st eid).seq → eventDone st eid = true → launchDone st lid = true",
+      "statement_sha256": "fe879d4bc09edf91ccb73a3dfe528c2a6b17a0d996d8ebb687a0647210d26a82"
+    },
+    {
+      "fidelity": "model-level",
+      "name": "event_completes_after_sync",
+      "proof": "provided",
+      "statement": "(stEvented.map (fun st => eventDone st 0) = some false) ∧ (stEvented.map (fun st => eventDone (syncStream st 0) 0) = some true) ∧ (stEvented.map (fun st => launchDone (syncStream st 0) 0) = some true)",
+      "statement_sha256": "c44dc8bd269183c25f863af84c6f8fb337cfd0a20b3bf07afb04f2ed51d15e75"
+    }
+  ],
+  "schema": "crust/obligations/v1",
+  "source_sha256": "1e524e45361e53f16de2979830b760108dc58429b0f3a2db37c2796addcc6e2a",
+  "spec": "stream_ordering"
+}

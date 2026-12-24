@@ -1,0 +1,20 @@
+NOTICE
+
+cuda-crust is proprietary software of Solana Clawd, licensed under
+the terms in LICENSE (all rights reserved; no license granted except
+as expressly permitted by a separate written agreement).
+
+cuda-crust is an original, model-level work. It studies the design of
+NVIDIA's cuda-rust project (https://github.com/NVIDIA/cuda-rust,
+Apache License 2.0) — in particular the host-runtime lifetime and
+ordering discipline implemented by its cuda-core and cuda-async
+crates — and re-expresses that discipline as an original Lean
+execution model, original Crust specs, and original Python mirror
+code in this repository.
+
+No cuda-rust source code, in whole or in part, is copied into,
+derived into, or distributed with cuda-crust. References to cuda-rust
+crate, module, and file names in documentation are nominative: they
+identify the design under study, and convey no rights in NVIDIA's
+work. "CUDA" and "NVIDIA" are trademarks of NVIDIA Corporation; this
+project is not affiliated with or endorsed by NVIDIA.

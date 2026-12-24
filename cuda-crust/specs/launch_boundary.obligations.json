@@ -1,0 +1,30 @@
+{
+  "chain": "cuda",
+  "fidelity": "model-level",
+  "obligations": [
+    {
+      "fidelity": "model-level",
+      "name": "overlapping_partitions_rejected",
+      "proof": "provided",
+      "statement": "((stTwoBufs >>= fun st => launch st 0 [(0, true), (0, true)]) = none) ∧ ((stTwoBufs >>= fun st => launch st 0 [(0, true), (0, false)]) = none) ∧ ((stTwoBufs >>= fun st => launch st 0 [(0, true), (1, true)]).isSome = true)",
+      "statement_sha256": "1381305ef15f6a1632cd17cfda9fe510c3166694595e6e0aac3f1ca3fb5f7d74"
+    },
+    {
+      "fidelity": "model-level",
+      "name": "launch_requires_disjoint_partitions",
+      "proof": "provided",
+      "statement": "∀ (st : State) (s : Nat) (parts : List (Nat × Bool)) (st' : State), launch st s parts = some st' → noConflict parts = true",
+      "statement_sha256": "25b88062c5c0c65f9e9b1b37793066b4e96982646f910e605b007386fd1fae05"
+    },
+    {
+      "fidelity": "model-level",
+      "name": "borrows_held_across_launch",
+      "proof": "provided",
+      "statement": "(stLaunched.map (fun st => (getBuf st 0).borrows) = some [0]) ∧ (stLaunched.map (fun st => (getBuf (syncStream st 0) 0).borrows) = some []) ∧ ((stLaunched >>= fun st => free (syncStream st 0) 0).isSome = true)",
+      "statement_sha256": "b55195cf72e4b85cccd7fff6df1fdd137ca6bafeb3334cb39645148ecf811c31"
+    }
+  ],
+  "schema": "crust/obligations/v1",
+  "source_sha256": "6651d88ce2642ac8b58da949b204142560d9b2a4ede2a7006e5802f4ddcf0dec",
+  "spec": "launch_boundary"
+}

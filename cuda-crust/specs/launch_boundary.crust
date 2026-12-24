@@ -1,0 +1,26 @@
+// Crust chain spec: the CUDA kernel launch boundary, model-level.
+//
+// The obligations are statements about the Lean execution model in
+// model/Cuda.lean (Crust.Cuda), not about any deployed CUDA program
+// or driver. The discipline modeled is the one both cuda-rust kernel
+// models state in the README: mutable buffers are partitioned into
+// disjoint pieces before launch, immutable buffers are shared, and
+// launchers keep those borrows alive while GPU work is in flight.
+spec launch_boundary {
+  chain cuda;
+
+  obligation overlapping_partitions_rejected {
+    statement: "((stTwoBufs >>= fun st => launch st 0 [(0, true), (0, true)]) = none) ∧ ((stTwoBufs >>= fun st => launch st 0 [(0, true), (0, false)]) = none) ∧ ((stTwoBufs >>= fun st => launch st 0 [(0, true), (1, true)]).isSome = true)";
+    proof: "by decide";
+  }
+
+  obligation launch_requires_disjoint_partitions {
+    statement: "∀ (st : State) (s : Nat) (parts : List (Nat × Bool)) (st' : State), launch st s parts = some st' → noConflict parts = true";
+    proof: "by intro st s parts st' h; exact launch_some_noConflict st s parts st' h";
+  }
+
+  obligation borrows_held_across_launch {
+    statement: "(stLaunched.map (fun st => (getBuf st 0).borrows) = some [0]) ∧ (stLaunched.map (fun st => (getBuf (syncStream st 0) 0).borrows) = some []) ∧ ((stLaunched >>= fun st => free (syncStream st 0) 0).isSome = true)";
+    proof: "by decide";
+  }
+}

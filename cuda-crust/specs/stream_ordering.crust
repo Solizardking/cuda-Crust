@@ -1,0 +1,23 @@
+// Crust chain spec: CUDA stream ordering and events, model-level.
+//
+// The obligations are statements about the Lean execution model in
+// model/Cuda.lean (Crust.Cuda), not about any deployed CUDA program
+// or driver. The discipline modeled is the stream-order contract the
+// cuda-rust runtime relies on for completion-bound retirement
+// (cuda-core) and flag-write completion (cuda-async): an event
+// recorded on a stream completes only after all work enqueued before
+// it on that stream, so an owner retained until the event is never
+// released early.
+spec stream_ordering {
+  chain cuda;
+
+  obligation event_completion_covers_launch {
+    statement: "∀ (st : State) (lid eid : Nat), (getLaunch st lid).stream = (getEvent st eid).stream → (getLaunch st lid).seq ≤ (getEvent st eid).seq → eventDone st eid = true → launchDone st lid = true";
+    proof: "by intro st lid eid hs hle h; exact event_done_launch_done st lid eid hs hle h";
+  }
+
+  obligation event_completes_after_sync {
+    statement: "(stEvented.map (fun st => eventDone st 0) = some false) ∧ (stEvented.map (fun st => eventDone (syncStream st 0) 0) = some true) ∧ (stEvented.map (fun st => launchDone (syncStream st 0) 0) = some true)";
+    proof: "by decide";
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "chain": "cuda",
+  "fidelity": "model-level",
+  "obligations": [
+    {
+      "fidelity": "model-level",
+      "name": "free_refused_while_borrowed",
+      "proof": "provided",
+      "statement": "(stLaunched >>= fun st => free st 0) = none",
+      "statement_sha256": "9a47a3d4d11616c97ea7ce088a878b997be7abe3a9231478395497b4bb1ff571"
+    },
+    {
+      "fidelity": "model-level",
+      "name": "freed_buffer_not_launchable",
+      "proof": "provided",
+      "statement": "(stFreed >>= fun st => launch st 0 [(0, true)]) = none",
+      "statement_sha256": "0640183febd3ea50d6cc129a0140ec77dce8256a398ce8165a4e36421d1b524e"
+    },
+    {
+      "fidelity": "model-level",
+      "name": "free_requires_no_live_borrows",
+      "proof": "provided",
+      "statement": "∀ (st : State) (b : Nat) (st' : State), free st b = some st' → liveBorrows st b = []",
+      "statement_sha256": "8e070e983822ea7eccd251130290f5b06ba0984782daef78013a27ed6c25cc57"
+    }
+  ],
+  "schema": "crust/obligations/v1",
+  "source_sha256": "dec303a037f1cc70ce3d138e9c14f85f00f79dc8cb1d6a38b21a52a888456572",
+  "spec": "alloc_lifetime"
+}
