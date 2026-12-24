@@ -1,0 +1,34 @@
+SPDX-License-Identifier: Apache-2.0
+
+NOTICE for research/cuda-04-crust-gpu-bridge/
+
+Upstream Attribution
+--------------------
+This research bridge directory sits inside a fork of `Solizardking/cuda-Crust`
+(pinned commit `42786cc8aaf83bbaa2dafc9eedb1a82eb366f88e`), which builds upon
+upstream NVIDIA CUDA Rust crates (`cuda-oxide` and `cuda-repr`):
+
+  Copyright (c) 2024-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use these files except in compliance with the License.
+  You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Referenced upstream files (unmodified by this bridge):
+  - `cuda-oxide/examples/safe_vecadd/src/main.rs`
+    (canonical-LF SHA-256: a60504400fb58b87d30fbdda67d4d2ead0745c22e6c8f059c100aaffa9981091)
+  - `cuda-repr/src/lib.rs`
+    (canonical-LF SHA-256: afcff0a89057e6fc230ede11003b07869d18412f4336776bb0dd65ac7f6427c4)
+
+Referenced Crust compiler revision (external repository, unmodified):
+  - `Solizardking/Crust` commit `c8009ac2f029bca4f25b2b2aa874b8e5f329ecc9`
+    (`crust.py` canonical-LF SHA-256: 751d61cc2157a129e26faf2d4cfed8367978df1e9f2962b4eb606daec99fc041)
+
+Bridge Contributions
+--------------------
+All files added under `research/cuda-04-crust-gpu-bridge/` are licensed under
+the Apache License, Version 2.0 (`SPDX-License-Identifier: Apache-2.0`) by the
+CUDA-04 research bridge contributors for `Solizardking/Crust#366`.
+
+No NVIDIA endorsement is implied. This directory contains an offline research
+bridge only (CPU reference oracle and SMT obligations); it does not perform real
+GPU execution or claim general native Crust-to-GPU compilation.

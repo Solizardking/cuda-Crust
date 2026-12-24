@@ -1,0 +1,253 @@
+{
+  "artifact_digests_sha256_lf": {
+    "research/cuda-04-crust-gpu-bridge/kernel/bounded_bridge_kernel.rs": "2024981d61be5a7f0609ac36a15bfebb34e70590eeee29bfe6eceacdb6669db4",
+    "research/cuda-04-crust-gpu-bridge/model/gpu_bridge_kernel.crust": "701eb3fc3c3ea3dfb83c453760a007f10f6160f26d62a014863a27a15cf6b259",
+    "research/cuda-04-crust-gpu-bridge/oracle/run_bridge_check.py": "20c4f6a5f4e54e3b478240dafd2c90f78e26a0de19822d4b245085e580c6b358",
+    "research/cuda-04-crust-gpu-bridge/spec/correspondence_map.json": "34d2e4cb3a60fe905269292267e911af60c4a3d7e59f18ebddf97f2965ca0345"
+  },
+  "bridge_id": "CUDA-04",
+  "claim_ceiling": "model_and_cpu_oracle_only",
+  "constants": {
+    "BLOCK_DIM": 256,
+    "MAX_BIAS": 1000000,
+    "MAX_GRID": 65535,
+    "MAX_LEN": 16777216,
+    "MAX_SCALE": 1000,
+    "MAX_VAL": 1000000,
+    "SEED": 20261224,
+    "U64_MAX": 18446744073709551615
+  },
+  "cpu_oracle": {
+    "boundary_lengths": [
+      0,
+      1,
+      2,
+      255,
+      256,
+      257,
+      511,
+      512,
+      513
+    ],
+    "boundary_summary": {
+      "active_threads": 9228,
+      "coverage_misses": 0,
+      "inactive_threads": 4084,
+      "inactive_writes": 0,
+      "launches": 36,
+      "oob_reads": 0,
+      "oob_writes": 0,
+      "parity_mismatches": 0,
+      "tail_elems_preserved": 1152,
+      "total_threads": 13312,
+      "write_collisions": 0
+    },
+    "kernels": [
+      "affine_prefix_u64",
+      "gather4_sum_u64",
+      "vecadd_u64_mut_slice"
+    ],
+    "prng": "SplitMix64",
+    "random_cases": 120,
+    "random_len_range": [
+      1,
+      600
+    ],
+    "random_summary": {
+      "active_threads": 105180,
+      "coverage_misses": 0,
+      "inactive_threads": 53028,
+      "inactive_writes": 0,
+      "launches": 360,
+      "oob_reads": 0,
+      "oob_writes": 0,
+      "parity_mismatches": 0,
+      "tail_elems_preserved": 8386,
+      "total_threads": 158208,
+      "write_collisions": 0
+    },
+    "seed": 20261224,
+    "status": "passed",
+    "totals": {
+      "active_threads": 114408,
+      "coverage_misses": 0,
+      "inactive_threads": 57112,
+      "inactive_writes": 0,
+      "launches": 396,
+      "oob_reads": 0,
+      "oob_writes": 0,
+      "parity_mismatches": 0,
+      "tail_elems_preserved": 9538,
+      "total_threads": 171520,
+      "write_collisions": 0
+    }
+  },
+  "gpu_execution": {
+    "reason": "Offline CPU and SMT research bridge only; no real GPU kernel compilation or device execution was performed.",
+    "status": "not_run"
+  },
+  "issue": "Solizardking/Crust#366",
+  "native_crust_gpu_compilation": "not_claimed",
+  "overall_status": "passed",
+  "pinned_revisions": {
+    "crust_compiler_commit": "c8009ac2f029bca4f25b2b2aa874b8e5f329ecc9",
+    "crust_compiler_py_sha256_lf": "751d61cc2157a129e26faf2d4cfed8367978df1e9f2962b4eb606daec99fc041",
+    "cuda_crust_commit": "42786cc8aaf83bbaa2dafc9eedb1a82eb366f88e"
+  },
+  "schema": "cuda-crust/cuda-04-receipt/v1",
+  "smt_verification": {
+    "fault_checks": [
+      {
+        "canonical_tuple": {
+          "elem": 256,
+          "grid_dim": 1,
+          "len": 257
+        },
+        "canonical_z3_check": "sat",
+        "expected": "sat",
+        "id": "F1_undersized_grid_misses_writes_all",
+        "passed": true,
+        "python_replay_matched": true,
+        "unconstrained_existence": "sat"
+      },
+      {
+        "canonical_tuple": {
+          "b1": 0,
+          "b2": 1,
+          "gid": 256,
+          "t1": 256,
+          "t2": 0
+        },
+        "canonical_z3_check": "sat",
+        "expected": "sat",
+        "id": "F2_unbounded_thread_idx_breaks_disjointness",
+        "passed": true,
+        "python_replay_matched": true,
+        "unconstrained_existence": "sat"
+      },
+      {
+        "canonical_tuple": {
+          "gid": 0,
+          "idx": 3,
+          "lane": 3,
+          "out_len": 1,
+          "x_len": 3
+        },
+        "canonical_z3_check": "sat",
+        "expected": "sat",
+        "id": "F3_gather4_off_by_one_oob",
+        "passed": true,
+        "python_replay_matched": true,
+        "unconstrained_existence": "sat"
+      },
+      {
+        "canonical_tuple": {
+          "a_val": 4294967296,
+          "bias": 0,
+          "scale": 4294967296
+        },
+        "canonical_z3_check": "sat",
+        "expected": "sat",
+        "id": "F4_affine_overflow_without_domain_cap",
+        "passed": true,
+        "python_replay_matched": true,
+        "unconstrained_existence": "sat"
+      }
+    ],
+    "faults_caught": 4,
+    "faults_total": 4,
+    "obligations": [
+      {
+        "expected": "unsat",
+        "id": "G1_gid_range_and_u64_safe",
+        "passed": true,
+        "result": "unsat"
+      },
+      {
+        "expected": "unsat",
+        "id": "G2_disjoint_writes_injective",
+        "passed": true,
+        "result": "unsat"
+      },
+      {
+        "expected": "unsat",
+        "id": "G3_writes_all_elems_surjective",
+        "passed": true,
+        "result": "unsat"
+      },
+      {
+        "expected": "unsat",
+        "id": "G4_vecadd_no_oob_and_bounded",
+        "passed": true,
+        "result": "unsat"
+      },
+      {
+        "expected": "unsat",
+        "id": "G5_affine_prefix_no_oob_and_bounded",
+        "passed": true,
+        "result": "unsat"
+      },
+      {
+        "expected": "unsat",
+        "id": "G6_gather4_no_oob_and_u64_safe",
+        "passed": true,
+        "result": "unsat"
+      },
+      {
+        "expected": "unsat",
+        "id": "G7_gather4_sum_bounded",
+        "passed": true,
+        "result": "unsat"
+      },
+      {
+        "expected": "unsat",
+        "id": "G8_inactive_thread_noop",
+        "passed": true,
+        "result": "unsat"
+      }
+    ],
+    "obligations_passed": 8,
+    "obligations_total": 8,
+    "seed": 0,
+    "solver": "z3",
+    "status": "passed"
+  },
+  "symbol_checks": {
+    "correspondence_map_valid_json": true,
+    "crust_symbols_expected": [
+      "affine_prefix_elem",
+      "cover_block",
+      "cover_thread",
+      "gather4_base",
+      "gather4_sum_elem",
+      "in_bounds_1d",
+      "launch_gid",
+      "vecadd_elem"
+    ],
+    "crust_symbols_missing_in_map": [],
+    "crust_symbols_missing_in_model": [],
+    "kernel_symbols_expected": [
+      "affine_prefix_u64",
+      "gather4_sum_u64",
+      "vecadd_u64_mut_slice"
+    ],
+    "kernel_symbols_missing_in_kernel": [],
+    "kernel_symbols_missing_in_map": [],
+    "missing_artifacts": [],
+    "status": "passed"
+  },
+  "upstream_pins": {
+    "cuda-oxide/examples/safe_vecadd/src/main.rs": {
+      "expected_sha256_lf": "a60504400fb58b87d30fbdda67d4d2ead0745c22e6c8f059c100aaffa9981091",
+      "matched": true,
+      "present": true,
+      "sha256_lf": "a60504400fb58b87d30fbdda67d4d2ead0745c22e6c8f059c100aaffa9981091"
+    },
+    "cuda-repr/src/lib.rs": {
+      "expected_sha256_lf": "afcff0a89057e6fc230ede11003b07869d18412f4336776bb0dd65ac7f6427c4",
+      "matched": true,
+      "present": true,
+      "sha256_lf": "afcff0a89057e6fc230ede11003b07869d18412f4336776bb0dd65ac7f6427c4"
+    }
+  }
+}

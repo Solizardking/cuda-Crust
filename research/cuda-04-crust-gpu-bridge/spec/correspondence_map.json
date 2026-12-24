@@ -1,0 +1,253 @@
+{
+  "constants": {
+    "BLOCK_DIM": 256,
+    "MAX_BIAS": 1000000,
+    "MAX_GRID": 65535,
+    "MAX_LEN": 16777216,
+    "MAX_SCALE": 1000,
+    "MAX_VAL": 1000000,
+    "U64_MAX": 18446744073709551615
+  },
+  "crust_compiler_commit": "c8009ac2f029bca4f25b2b2aa874b8e5f329ecc9",
+  "crust_compiler_entry": "python -B -m compiler check|compile",
+  "crust_legacy_policy_cli": {
+    "note": "crust.py is strictly the P0 single-policy Solana EdgeNet regex front end and rejects fn modules; Track A compiles and checks model/gpu_bridge_kernel.crust via the pinned core-language compiler package (compiler/).",
+    "path": "crust.py",
+    "sha256_lf": "751d61cc2157a129e26faf2d4cfed8367978df1e9f2962b4eb606daec99fc041"
+  },
+  "function_mappings": [
+    {
+      "bounds": "0 <= gid < grid_dim * BLOCK_DIM < MAX_LEN when grid_dim <= MAX_GRID, block_idx < grid_dim, thread_idx < BLOCK_DIM",
+      "crust_fn": "launch_gid",
+      "crust_signature": "fn launch_gid(block_idx: u64, thread_idx: u64) -> u64",
+      "kernel_construct": "bounded_bridge_kernels::linear_gid_1d",
+      "kernel_file": "research/cuda-04-crust-gpu-bridge/kernel/bounded_bridge_kernel.rs",
+      "obligations": [
+        "G1",
+        "G2",
+        "G3"
+      ],
+      "upstream_ref": "cuda-oxide/examples/safe_vecadd/src/main.rs:L50-L52"
+    },
+    {
+      "bounds": "returns 1 iff gid < len, else 0",
+      "crust_fn": "in_bounds_1d",
+      "crust_signature": "fn in_bounds_1d(gid: u64, len: u64) -> u64",
+      "kernel_construct": "if idx < c.len() / if idx < n as usize / out.get_mut(idx)",
+      "kernel_file": "research/cuda-04-crust-gpu-bridge/kernel/bounded_bridge_kernel.rs",
+      "obligations": [
+        "G4",
+        "G5",
+        "G6",
+        "G8"
+      ],
+      "upstream_ref": "cuda-oxide/examples/safe_vecadd/src/main.rs:L53,L106,L124"
+    },
+    {
+      "bounds": "0 <= a_val + b_val <= 2 * MAX_VAL = 2000000 <= U64_MAX",
+      "crust_fn": "vecadd_elem",
+      "crust_signature": "fn vecadd_elem(a_val: u64, b_val: u64) -> u64",
+      "kernel_construct": "bounded_bridge_kernels::vecadd_u64_mut_slice",
+      "kernel_file": "research/cuda-04-crust-gpu-bridge/kernel/bounded_bridge_kernel.rs",
+      "obligations": [
+        "G4"
+      ],
+      "upstream_ref": "cuda-oxide/examples/safe_vecadd/src/main.rs:L43-L56"
+    },
+    {
+      "bounds": "0 <= a_val * scale + bias <= MAX_VAL * MAX_SCALE + MAX_BIAS = 1001000000 <= U64_MAX",
+      "crust_fn": "affine_prefix_elem",
+      "crust_signature": "fn affine_prefix_elem(a_val: u64, scale: u64, bias: u64) -> u64",
+      "kernel_construct": "bounded_bridge_kernels::affine_prefix_u64",
+      "kernel_file": "research/cuda-04-crust-gpu-bridge/kernel/bounded_bridge_kernel.rs",
+      "obligations": [
+        "G5"
+      ],
+      "upstream_ref": "cuda-oxide/examples/safe_vecadd/src/main.rs:L97-L109"
+    },
+    {
+      "bounds": "0 <= 4 * gid <= 4 * gid + 3 < x_len <= U64_MAX when x_len >= 4 * out_len and gid < out_len <= MAX_LEN",
+      "crust_fn": "gather4_base",
+      "crust_signature": "fn gather4_base(gid: u64) -> u64",
+      "kernel_construct": "bounded_bridge_kernels::gather4_sum_u64 (let base = 4 * i)",
+      "kernel_file": "research/cuda-04-crust-gpu-bridge/kernel/bounded_bridge_kernel.rs",
+      "obligations": [
+        "G6"
+      ],
+      "upstream_ref": "cuda-oxide/examples/safe_vecadd/src/main.rs:L114-L127"
+    },
+    {
+      "bounds": "0 <= (x0 + x1) + (x2 + x3) <= 4 * MAX_VAL = 4000000 <= U64_MAX",
+      "crust_fn": "gather4_sum_elem",
+      "crust_signature": "fn gather4_sum_elem(x0: u64, x1: u64, x2: u64, x3: u64) -> u64",
+      "kernel_construct": "bounded_bridge_kernels::gather4_sum_u64",
+      "kernel_file": "research/cuda-04-crust-gpu-bridge/kernel/bounded_bridge_kernel.rs",
+      "obligations": [
+        "G7"
+      ],
+      "upstream_ref": "cuda-oxide/examples/safe_vecadd/src/main.rs:L114-L127"
+    },
+    {
+      "bounds": "cover_block(elem) = elem / BLOCK_DIM < grid_dim when elem < len <= grid_dim * BLOCK_DIM",
+      "crust_fn": "cover_block",
+      "crust_signature": "fn cover_block(elem: u64) -> u64",
+      "kernel_construct": "writes_all_elems witness block coordinate (elem / 256)",
+      "kernel_file": "research/cuda-04-crust-gpu-bridge/kernel/bounded_bridge_kernel.rs",
+      "obligations": [
+        "G3"
+      ],
+      "upstream_ref": "cuda-oxide/examples/safe_vecadd/src/main.rs:L48,L119"
+    },
+    {
+      "bounds": "cover_thread(elem) = elem % BLOCK_DIM < BLOCK_DIM; launch_gid(cover_block(elem), cover_thread(elem)) == elem",
+      "crust_fn": "cover_thread",
+      "crust_signature": "fn cover_thread(elem: u64) -> u64",
+      "kernel_construct": "writes_all_elems witness thread coordinate (elem % 256)",
+      "kernel_file": "research/cuda-04-crust-gpu-bridge/kernel/bounded_bridge_kernel.rs",
+      "obligations": [
+        "G3"
+      ],
+      "upstream_ref": "cuda-oxide/examples/safe_vecadd/src/main.rs:L48,L119"
+    }
+  ],
+  "gaps_not_bridged": [
+    "PTX/SASS lowering",
+    "LLVM/NVVM optimization passes",
+    "warp/CTA hardware scheduling",
+    "shared/global memory fences and atomics",
+    "IEEE-754 floating-point semantics",
+    "real GPU execution"
+  ],
+  "license": "Apache-2.0",
+  "obligation_mappings": {
+    "faults": [
+      {
+        "crust_predicate": "fault_f1_undersized_grid_misses_writes_all",
+        "id": "F1",
+        "name": "F1_undersized_grid_misses_writes_all",
+        "statement": "Witnesses grid_dim * BLOCK_DIM <= elem < len when grid_dim is undersized"
+      },
+      {
+        "crust_predicate": "fault_f2_unbounded_thread_idx_breaks_disjointness",
+        "id": "F2",
+        "name": "F2_unbounded_thread_idx_breaks_disjointness",
+        "statement": "Witnesses distinct (block_idx, thread_idx) pairs colliding on gid when thread_idx is unbounded"
+      },
+      {
+        "crust_predicate": "fault_f3_gather4_off_by_one_oob",
+        "id": "F3",
+        "name": "F3_gather4_off_by_one_oob",
+        "statement": "Witnesses lane-3 OOB read when x_len == 4 * out_len - 1"
+      },
+      {
+        "crust_predicate": "fault_f4_affine_overflow_without_domain_cap",
+        "id": "F4",
+        "name": "F4_affine_overflow_without_domain_cap",
+        "statement": "Witnesses a_val * scale + bias > U64_MAX when MAX_VAL/MAX_SCALE/MAX_BIAS caps are omitted"
+      }
+    ],
+    "goals": [
+      {
+        "crust_predicate": "obl_g1_gid_range_and_u64_safe",
+        "id": "G1",
+        "name": "G1_gid_range_and_u64_safe",
+        "statement": "Valid launch coordinates stay strictly below grid_dim * BLOCK_DIM and MAX_LEN without u64 overflow"
+      },
+      {
+        "crust_predicate": "obl_g2_disjoint_writes_injective",
+        "id": "G2",
+        "name": "G2_disjoint_writes_injective",
+        "statement": "Distinct valid (block_idx, thread_idx) pairs map to distinct global thread IDs (models disjoint_writes)"
+      },
+      {
+        "crust_predicate": "obl_g3_writes_all_elems_surjective",
+        "id": "G3",
+        "name": "G3_writes_all_elems_surjective",
+        "statement": "Every element index elem < len <= grid_dim * BLOCK_DIM is hit by (cover_block(elem), cover_thread(elem)) (models writes_all_elems)"
+      },
+      {
+        "crust_predicate": "obl_g4_vecadd_no_oob_and_bounded",
+        "id": "G4",
+        "name": "G4_vecadd_no_oob_and_bounded",
+        "statement": "vecadd slice indexing stays in bounds and vecadd_elem(a_val, b_val) <= 2 * MAX_VAL <= U64_MAX"
+      },
+      {
+        "crust_predicate": "obl_g5_affine_prefix_no_oob_and_bounded",
+        "id": "G5",
+        "name": "G5_affine_prefix_no_oob_and_bounded",
+        "statement": "affine prefix slice indexing stays in bounds and affine_prefix_elem(a_val, scale, bias) <= MAX_VAL * MAX_SCALE + MAX_BIAS <= U64_MAX"
+      },
+      {
+        "crust_predicate": "obl_g6_gather4_no_oob_and_u64_safe",
+        "id": "G6",
+        "name": "G6_gather4_no_oob_and_u64_safe",
+        "statement": "gather4_base(gid) + 3 < x_len without u64 overflow whenever x_len >= 4 * out_len and gid < out_len <= MAX_LEN"
+      },
+      {
+        "crust_predicate": "obl_g7_gather4_sum_bounded",
+        "id": "G7",
+        "name": "G7_gather4_sum_bounded",
+        "statement": "gather4_sum_elem(x0, x1, x2, x3) <= 4 * MAX_VAL <= U64_MAX on [0, MAX_VAL]"
+      },
+      {
+        "crust_predicate": "obl_g8_inactive_thread_noop",
+        "id": "G8",
+        "name": "G8_inactive_thread_noop",
+        "statement": "Threads with gid >= len satisfy in_bounds_1d(gid, len) == 0 and perform no write"
+      }
+    ]
+  },
+  "schema": "cuda-crust/cuda-04-correspondence/v1",
+  "scope_note": "Source-level research bridge only; no native Crust GPU compilation, PTX/SASS lowering, or GPU execution is claimed.",
+  "upstream_commit": "42786cc8aaf83bbaa2dafc9eedb1a82eb366f88e",
+  "upstream_references": [
+    {
+      "path": "cuda-oxide/examples/safe_vecadd/src/main.rs",
+      "sha256_lf": "a60504400fb58b87d30fbdda67d4d2ead0745c22e6c8f059c100aaffa9981091",
+      "symbols": [
+        {
+          "attribute_lines": {
+            "kernel": "L49",
+            "launch_contract": "L43-L47",
+            "verify": "L48"
+          },
+          "fn_lines": "L50-L56",
+          "name": "vecadd_mut_slice"
+        },
+        {
+          "attribute_lines": {
+            "kernel": "L103",
+            "launch_contract": "L97-L101",
+            "verify": "L102"
+          },
+          "fn_lines": "L104-L109",
+          "name": "scale_bias_prefix"
+        },
+        {
+          "attribute_lines": {
+            "kernel": "L120",
+            "launch_contract": "L114-L118",
+            "verify": "L119"
+          },
+          "fn_lines": "L121-L127",
+          "name": "gather_quad_last"
+        }
+      ]
+    },
+    {
+      "path": "cuda-repr/src/lib.rs",
+      "sha256_lf": "afcff0a89057e6fc230ede11003b07869d18412f4336776bb0dd65ac7f6427c4",
+      "symbols": [
+        {
+          "line": "L32",
+          "name": "pub unsafe trait DeviceRepr<Inner>: Sized {}"
+        },
+        {
+          "line": "L36",
+          "name": "unsafe impl<T: Copy> DeviceRepr<T> for core::num::Wrapping<T> {}"
+        }
+      ]
+    }
+  ],
+  "upstream_repo": "Solizardking/cuda-Crust"
+}

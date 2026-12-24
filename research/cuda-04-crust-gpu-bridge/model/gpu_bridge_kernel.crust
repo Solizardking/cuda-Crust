@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// CUDA-04: Crust-to-GPU research bridge (Solizardking/Crust#366)
+// Track A model: checked-u64 Crust representation of bounded 1D GPU kernel
+// indexing, arithmetic, and coverage proof obligations.
+//
+// Scope notice:
+// - This file targets the pinned Crust core-language compiler package
+//   (Solizardking/Crust@c8009ac2f029bca4f25b2b2aa874b8e5f329ecc9,
+//   `python -B -m compiler check|compile`).
+// - The legacy P0 regex front end (`crust.py`) accepts only single-policy
+//   Solana EdgeNet files and does not parse `fn` modules.
+// - This is a source-level mathematical/bounded-arithmetic research model only.
+//   It does NOT claim native Crust-to-GPU compilation, PTX/SASS lowering,
+//   IEEE-754 floating-point equivalence, or real GPU execution.
+//
+// Frozen constants (shared with Track B oracle and spec/correspondence_map.json):
+//   BLOCK_DIM = 256
+//   MAX_GRID  = 65535
+//   MAX_LEN   = 16777216              (2^24)
+//   MAX_VAL   = 1000000               (10^6)
+//   MAX_SCALE = 1000
+//   MAX_BIAS  = 1000000               (10^6)
+//   U64_MAX   = 18446744073709551615  (2^64 - 1)
+
+// ---------------------------------------------------------------------------
+// Core bounded 1D kernel functions (1-to-1 with correspondence_map.json)
+// ---------------------------------------------------------------------------
+
+// Linear 1D global thread ID: blockIdx.x * blockDim.x + threadIdx.x.
+// Mirrors cuda-oxide/examples/safe_vecadd/src/main.rs (`vecadd_mut_slice`).
+fn launch_gid(block_idx: u64, thread_idx: u64) -> u64 {
+    block_idx * 256 + thread_idx
+}
+
+// Guarded 1D bounds check returning 1 when gid < len, else 0.
+fn in_bounds_1d(gid: u64, len: u64) -> u64 {
+    if gid < len { 1 } else { 0 }
+}
+
+// Bounded u64 elementwise addition (models a[idx] + b[idx]).
+// Under a_val <= MAX_VAL and b_val <= MAX_VAL, result <= 2 * MAX_VAL = 2000000.
+fn vecadd_elem(a_val: u64, b_val: u64) -> u64 {
+    a_val + b_val
+}
+
+// Bounded u64 affine prefix transform (models scale * a[idx] + bias).
+// Under a_val <= MAX_VAL, scale <= MAX_SCALE, bias <= MAX_BIAS,
+// result <= MAX_VAL * MAX_SCALE + MAX_BIAS = 1001000000.
+fn affine_prefix_elem(a_val: u64, scale: u64, bias: u64) -> u64 {
+    a_val * scale + bias
+}
+
+// Base index for a 4-element gather group (models 4 * idx in gather_quad_last).
+fn gather4_base(gid: u64) -> u64 {
+    4 * gid
+}
+
+// Bounded u64 reduction of a 4-element gather group (x0 + x1 + x2 + x3).
+// Under each xk <= MAX_VAL, result <= 4 * MAX_VAL = 4000000.
+fn gather4_sum_elem(x0: u64, x1: u64, x2: u64, x3: u64) -> u64 {
+    (x0 + x1) + (x2 + x3)
+}
+
+// Witness block index covering element `elem` (Euclidean quotient by BLOCK_DIM).
+fn cover_block(elem: u64) -> u64 {
+    elem / 256
+}
+
+// Witness thread index covering element `elem` (Euclidean remainder by BLOCK_DIM).
+fn cover_thread(elem: u64) -> u64 {
+    elem % 256
+}
+
+// ---------------------------------------------------------------------------
+// Domain guards and positive proof-obligation predicates (G1-G8)
+// Names aligned verbatim with oracle/run_bridge_check.py.
+// ---------------------------------------------------------------------------
+
+// Launch coordinate domain guard for 1D block (256, 1, 1) and grid <= MAX_GRID.
+fn gid_in_domain(block_idx: u64, thread_idx: u64) -> bool {
+    block_idx < 65535
+        && thread_idx < 256
+        && block_idx <= U64_MAX / 256
+        && block_idx * 256 <= U64_MAX - thread_idx
+}
+
+// G1_gid_range_and_u64_safe: every valid (block_idx, thread_idx) with
+// grid_dim <= MAX_GRID produces 0 <= gid < grid_dim * BLOCK_DIM < MAX_LEN
+// without u64 overflow.
+fn obl_g1_gid_range_and_u64_safe(block_idx: u64, thread_idx: u64, grid_dim: u64) -> bool {
+    !(grid_dim <= 65535 && block_idx < grid_dim && thread_idx < 256)
+        || (launch_gid(block_idx, thread_idx) < grid_dim * 256
+            && launch_gid(block_idx, thread_idx) < 16777216)
+}
+
+// G2_disjoint_writes_injective: distinct valid launch coordinates map to
+// distinct global thread IDs (models disjoint_writes).
+fn obl_g2_disjoint_writes_injective(b1: u64, t1: u64, b2: u64, t2: u64) -> bool {
+    !(gid_in_domain(b1, t1) && gid_in_domain(b2, t2))
+        || ((launch_gid(b1, t1) == launch_gid(b2, t2)) == (b1 == b2 && t1 == t2))
+}
+
+// G3_writes_all_elems_surjective: surjectivity witness via (cover_block,
+// cover_thread) covering every elem < len <= grid_dim * BLOCK_DIM.
+fn obl_g3_writes_all_elems_surjective(elem: u64, grid_dim: u64, len: u64) -> bool {
+    !(grid_dim <= 65535 && len <= 16777216 && len <= grid_dim * 256 && elem < len)
+        || (cover_block(elem) < grid_dim
+            && cover_thread(elem) < 256
+            && launch_gid(cover_block(elem), cover_thread(elem)) == elem)
+}
+
+// G4_vecadd_no_oob_and_bounded: vecadd slice indexing safety and u64 bound.
+fn obl_g4_vecadd_no_oob_and_bounded(gid: u64, a_len: u64, b_len: u64, c_len: u64, a_val: u64, b_val: u64) -> bool {
+    !(c_len <= 16777216 && a_len >= c_len && b_len >= c_len
+        && in_bounds_1d(gid, c_len) == 1 && a_val <= 1000000 && b_val <= 1000000)
+        || (gid < a_len && gid < b_len && gid < c_len
+            && a_val <= U64_MAX - b_val && vecadd_elem(a_val, b_val) <= 2000000)
+}
+
+// G5_affine_prefix_no_oob_and_bounded: affine prefix indexing safety and u64 bound.
+fn obl_g5_affine_prefix_no_oob_and_bounded(gid: u64, a_len: u64, c_len: u64, n: u64, a_val: u64, scale: u64, bias: u64) -> bool {
+    !(n <= 16777216 && a_len >= n && c_len >= n && in_bounds_1d(gid, n) == 1
+        && a_val <= 1000000 && scale <= 1000 && bias <= 1000000)
+        || (gid < a_len && gid < c_len
+            && a_val <= U64_MAX / 1000
+            && a_val * scale <= U64_MAX - bias
+            && affine_prefix_elem(a_val, scale, bias) <= 1001000000)
+}
+
+// G6_gather4_no_oob_and_u64_safe: index safety for gather4 group [4*gid, 4*gid+3].
+fn obl_g6_gather4_no_oob_and_u64_safe(gid: u64, out_len: u64, x_len: u64) -> bool {
+    !(out_len <= 16777216 && x_len >= 4 * out_len && in_bounds_1d(gid, out_len) == 1)
+        || (gather4_base(gid) <= U64_MAX - 3 && gather4_base(gid) + 3 < x_len)
+}
+
+// G7_gather4_sum_bounded: non-overflow bound for gather4_sum_elem on [0, MAX_VAL].
+fn obl_g7_gather4_sum_bounded(x0: u64, x1: u64, x2: u64, x3: u64) -> bool {
+    !(x0 <= 1000000 && x1 <= 1000000 && x2 <= 1000000 && x3 <= 1000000)
+        || (x0 + x1 <= 2000000
+            && x2 + x3 <= 2000000
+            && gather4_sum_elem(x0, x1, x2, x3) <= 4000000)
+}
+
+// G8_inactive_thread_noop: threads with gid >= len have in_bounds_1d == 0 (no-op).
+fn obl_g8_inactive_thread_noop(gid: u64, len: u64) -> bool {
+    !(len <= 16777216 && gid >= len) || in_bounds_1d(gid, len) == 0
+}
+
+// ---------------------------------------------------------------------------
+// Negative / fault-model predicates (F1-F4)
+// Names aligned verbatim with oracle/run_bridge_check.py.
+// ---------------------------------------------------------------------------
+
+// F1_undersized_grid_misses_writes_all: grid_dim * BLOCK_DIM <= elem < len.
+fn fault_f1_undersized_grid_misses_writes_all(grid_dim: u64, len: u64, elem: u64) -> bool {
+    grid_dim <= 65535 && len <= 16777216 && grid_dim * 256 <= elem && elem < len
+}
+
+// F2_unbounded_thread_idx_breaks_disjointness: distinct pairs collide on gid.
+fn fault_f2_unbounded_thread_idx_breaks_disjointness(b1: u64, t1: u64, b2: u64, t2: u64) -> bool {
+    b1 <= 65535 && b2 <= 65535 && t1 <= 16777216 && t2 <= 16777216
+        && !(b1 == b2 && t1 == t2)
+        && launch_gid(b1, t1) == launch_gid(b2, t2)
+}
+
+// F3_gather4_off_by_one_oob: x_len == 4 * out_len - 1 causes lane 3 OOB read.
+fn fault_f3_gather4_off_by_one_oob(out_len: u64, x_len: u64, gid: u64, lane: u64) -> bool {
+    out_len >= 1 && out_len <= 16777216
+        && x_len == 4 * out_len - 1
+        && gid < out_len && lane <= 3
+        && gather4_base(gid) + lane >= x_len
+}
+
+// F4_affine_overflow_without_domain_cap: uncapped u64 inputs overflow affine op.
+fn fault_f4_affine_overflow_without_domain_cap(a_val: u64, scale: u64, bias: u64) -> bool {
+    (scale > 0 && a_val > U64_MAX / scale) || a_val * scale > U64_MAX - bias
+}
