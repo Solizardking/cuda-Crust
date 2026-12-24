@@ -1,0 +1,160 @@
+{
+  "bounty": "Solizardking/Crust#363 (CUDA-01)",
+  "corpus_seed": 20261224,
+  "domain_bounds": {
+    "block_dim": 256,
+    "reduce_max_abs": 70368744177663,
+    "reduce_max_len": 65536,
+    "vecadd_max_abs": 4611686018427387903
+  },
+  "environment": {
+    "c_compiler": "Apple clang version 14.0.3 (clang-1403.0.22.14.1)",
+    "machine": "arm64",
+    "os": "macOS-26.3-arm64-arm-64bit",
+    "python": "3.9.6"
+  },
+  "execution_scope": {
+    "cargo_oxide_nvcc_ptx_build": "not_run",
+    "host_cpu_simt_vs_python_oracle": "passed",
+    "physical_nvidia_gpu_execution": "not_run",
+    "reason": "macOS ARM64 host without NVIDIA GPU, CUDA toolkit, or Rust toolchain"
+  },
+  "negative_controls": [
+    {
+      "name": "reject_vecadd_domain_overflow_hazard",
+      "passed": true
+    },
+    {
+      "name": "reject_reduce_domain_overflow_hazard",
+      "passed": true
+    },
+    {
+      "name": "reject_vecadd_length_mismatch",
+      "passed": true
+    },
+    {
+      "name": "catch_mutated_vecadd_element",
+      "passed": true
+    },
+    {
+      "name": "catch_dropped_tail_block_at_n_257",
+      "passed": true
+    },
+    {
+      "name": "reject_empty_reduce_input",
+      "passed": true
+    }
+  ],
+  "reduce_case_totals": [
+    {
+      "blocks": 1,
+      "len": 1,
+      "name": "reduce_single_max",
+      "total": 70368744177663
+    },
+    {
+      "blocks": 1,
+      "len": 7,
+      "name": "reduce_alternating_7",
+      "total": 7
+    },
+    {
+      "blocks": 1,
+      "len": 255,
+      "name": "reduce_seeded_n_255",
+      "total": 335677208726757
+    },
+    {
+      "blocks": 1,
+      "len": 256,
+      "name": "reduce_seeded_n_256",
+      "total": 599932222643719
+    },
+    {
+      "blocks": 2,
+      "len": 257,
+      "name": "reduce_seeded_n_257",
+      "total": 501302577932137
+    },
+    {
+      "blocks": 3,
+      "len": 513,
+      "name": "reduce_seeded_n_513",
+      "total": 31551234374739
+    },
+    {
+      "blocks": 4,
+      "len": 1024,
+      "name": "reduce_seeded_n_1024",
+      "total": -923332014074237
+    },
+    {
+      "blocks": 16,
+      "len": 4096,
+      "name": "reduce_seeded_n_4096",
+      "total": -1285044345887355
+    }
+  ],
+  "results": {
+    "negative_controls_passed": 6,
+    "negative_controls_total": 6,
+    "reduce_cases": 8,
+    "reduce_elements_checked": 6409,
+    "reduce_mismatches": 0,
+    "vecadd_cases": 8,
+    "vecadd_elements_checked": 6409,
+    "vecadd_mismatches": 0
+  },
+  "schema": "cuda-01-integer-parity-receipt/v1",
+  "source_sha256": {
+    "c_kernel/sim_kernels.c": "c51625ee93a91c49157f63d70a8fdd874a53ab7253e922b605b3ee1c6f2806b4",
+    "check.sh": "a6abc3c84a108a6bf79d6474871636dda1f116287921108eef2c14693f2a9c70",
+    "kernel_src/integer_parity_kernels.rs": "537e4883704bfa6bbd5fae855aeb24cb42584ede119f399cdbf7aa49263c005d",
+    "oracle/cpu_oracle.py": "d708e1d6992ba6c3f91cd50b34da6fed8d80f490404e47d45d9085bc77e6fd42",
+    "tests/test_cuda_01_parity.py": "74eeca913ce8e328c77c63bd72ada476e001d51b2c66bf99e2f82574f475d0f0"
+  },
+  "upstream_pinned_commit": "42786cc8aaf83bbaa2dafc9eedb1a82eb366f88e",
+  "upstream_repo": "Solizardking/cuda-Crust",
+  "vecadd_case_digests": [
+    {
+      "len": 1,
+      "name": "single_element_extremes",
+      "output_sha256": "73b94a8ddf2cb06f9795f38faead5d3d3de7042f0285586efd9d75c3e53c3617"
+    },
+    {
+      "len": 7,
+      "name": "negative_extremes_and_cancellation",
+      "output_sha256": "ea7b0c767ad5a36fc9ab2827eb0f72fd29c97020e599067a43b114a8434a738c"
+    },
+    {
+      "len": 255,
+      "name": "vecadd_seeded_n_255",
+      "output_sha256": "25a9cef8bbdfdec4d5796226a0dc68590583c2b7a85e795ba6863f6406fee7a2"
+    },
+    {
+      "len": 256,
+      "name": "vecadd_seeded_n_256",
+      "output_sha256": "b2daaae2a0ca0ac8c2374bb26ab042214634fda8e551b0a6039cebc1a917ff4f"
+    },
+    {
+      "len": 257,
+      "name": "vecadd_seeded_n_257",
+      "output_sha256": "cbcd1a58a41641a8f71189287e0aa44fad5479a380917e150c52d1cad789545c"
+    },
+    {
+      "len": 513,
+      "name": "vecadd_seeded_n_513",
+      "output_sha256": "7991df6ad157f13ced331346ced8393aa5ee58a2adfbb36d4e929fbff48e3f84"
+    },
+    {
+      "len": 1024,
+      "name": "vecadd_seeded_n_1024",
+      "output_sha256": "71751c2b5a24c4a7fb2650084b0e17eff56587ab10306acd2e6218ee8fce41fc"
+    },
+    {
+      "len": 4096,
+      "name": "vecadd_seeded_n_4096",
+      "output_sha256": "93e785ff18e2f30badfc9051acb973257164d9e0e1a1b2fcec47d619d525c49d"
+    }
+  ]
+}
