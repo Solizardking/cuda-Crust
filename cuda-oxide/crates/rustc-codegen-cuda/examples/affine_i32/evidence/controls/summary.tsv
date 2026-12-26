@@ -1,0 +1,13 @@
+# negative-control results (expected verdict asserted for every row)
+# columns: tag<TAB>verdict<TAB>expected<TAB>result<TAB>note
+00-baseline	PASS	expected=PASS	AS-EXPECTED	state matches manifest
+01a-constant-source-mutated	REJECT	expected=REJECT	AS-EXPECTED	source tree hash broken (artifact untouched)
+01b-constant-after-rebuild	REJECT	expected=REJECT	AS-EXPECTED	source hash + ptx hash + mad line all broken
+01c-restored	PASS	expected=PASS	AS-EXPECTED	source and artifacts restored
+02a-arch-sm80	REJECT	expected=REJECT	AS-EXPECTED	PTX .target sm_80 + ptx hash broken
+02b-restored	PASS	expected=PASS	AS-EXPECTED	sm_86 artifacts restored
+03a-ptx-hand-edited	REJECT	expected=REJECT	AS-EXPECTED	ptx sha256 broken by direct file edit
+03b-restored-final	PASS	expected=PASS	AS-EXPECTED	final state matches manifest
+
+unexpected-results: 0
+driver-verdict: ALL-CONTROLS-AS-EXPECTED

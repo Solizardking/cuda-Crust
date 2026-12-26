@@ -1,0 +1,7 @@
+# gate: error-example-status
+# script: cuda-oxide/scripts/check-error-example-status.sh
+# exit-code: 0
+# duration-seconds: 4
+# run-at: 2026-12-25 20:45:27
+# result: PASS
+OK: all error* examples are documented and classified.

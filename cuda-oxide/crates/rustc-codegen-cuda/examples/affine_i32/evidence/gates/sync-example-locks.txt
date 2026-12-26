@@ -1,0 +1,7 @@
+# gate: sync-example-locks
+# script: cuda-oxide/scripts/sync-example-locks.sh
+# exit-code: 0
+# duration-seconds: 3
+# run-at: 2026-12-25 20:45:22
+# result: PASS
+OK: 294 example locks agree on one version per crate (149 crate/bucket pairs), and 304 local crate identities are unique.

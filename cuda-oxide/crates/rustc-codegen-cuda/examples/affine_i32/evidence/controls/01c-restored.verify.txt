@@ -1,0 +1,10 @@
+verify: <REPO>\cuda-oxide\crates\rustc-codegen-cuda\examples\affine_i32\manifest.json
+  [OK]   git HEAD is the pinned revision
+  [OK]   source tree sha256 (example + local crates)
+  [OK]   artifact affine_i32.ptx sha256
+  [OK]   artifact affine_i32.ll sha256
+  [OK]   artifact affine_i32.opt.ll sha256
+  [OK]   PTX .target architecture
+  [OK]   PTX .version
+  [OK]   PTX embeds affine mad instruction = mad.lo.s32 	%r9, %r8, 3, 7;
+VERDICT: PASS

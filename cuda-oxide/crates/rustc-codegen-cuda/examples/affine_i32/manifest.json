@@ -1,0 +1,98 @@
+{
+    "schema":  "cuda-03-provenance-manifest-v1",
+    "bounty":  "CUDA-03",
+    "issue":  365,
+    "example":  "affine_i32",
+    "created_at":  "2026-12-25",
+    "revision":  "42786cc8aaf83bbaa2dafc9eedb1a82eb366f88e",
+    "source_tree_sha256":  "9fa91aed54d8492b325f11961658387f8b408209e72f46481ca3fbd27d8ef413",
+    "source_tree_scope":  "example crate + local cuda-core/cuda-device/cuda-host/rustc-codegen-cuda: *.rs, *.toml, Cargo.lock (repo-relative paths); target/ and .oxide-artifacts/ excluded",
+    "arch":  "sm_86",
+    "ptx_version":  "7.1",
+    "kernel_constants":  {
+                             "affine mad instruction":  "mad.lo.s32 \t%r9, %r8, 3, 7;"
+                         },
+    "artifacts":  {
+                      "affine_i32.ptx":  {
+                                             "bytes":  2067,
+                                             "sha256":  "b140c0f148e11db05dba8ff4bdeccfb97caafdafeaa6b06a54c6e4e334817f55"
+                                         },
+                      "affine_i32.ll":  {
+                                            "bytes":  6135,
+                                            "sha256":  "66e76177425cb5c72f156895014ed6b5d2b9d09a3d90c188fd6d247a9c3f4987"
+                                        },
+                      "affine_i32.opt.ll":  {
+                                                "bytes":  4386,
+                                                "sha256":  "cf23ff9f004c2ba85913284e42509d53df7c46df5dcc781e02f85b1d411dca42"
+                                            }
+                  },
+    "toolchain":  {
+                      "rustc":  "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+                      "cargo":  "cargo 1.99.1 (5f94df478 2026-08-27)",
+                      "rust_toolchain_file":  "cuda-oxide/rust-toolchain.toml channel 1.99.1 (sha256 a52fb5c97a2974a9af3581cc779d0763e89f7cd025b5343530f597be742cc8a9)",
+                      "msvc_cl":  "Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64",
+                      "vs_build_tools":  "17.14.47",
+                      "windows_sdk":  "10.0.26100.0",
+                      "llvm":  "23.1.6 (llc sha256 6a590ca2ac2244363b9f4b8262b0f494a4d5442f7e9d01ce955f20eef7d64da4)",
+                      "cuda_nvcc":  "Cuda compilation tools, release 13.3, V13.3.73",
+                      "ptxas_sha256":  "86b2ff48655c55f1547edc59b503d39a62aa5c71745b7ecf6be526c29af0b693",
+                      "libdevice_sha256":  "b24f8b6cc2f5d459901f7fca81d72c9732b5a405b6d7d157475bb62cf5173142",
+                      "libffi":  "3.8.2 (ffi.lib sha256 82dc2e500cdf633786245ade4a4a495dcb0b5d2e2ab7e590945e29cef74a951f)",
+                      "cargo_oxide_exe":  "0.5.0 (sha256 ba064417a002a9a6d94ad38377ed05de68f2753608b7e82f140218a89016d00a)",
+                      "backend_dll_sha256":  "441872205949f7dba60f0bd871e57330363759612316641d3a50787b729abf1b",
+                      "windows_yml_sha256":  "efad3398702f6e210183fdd2bfccf433c575ab99652f3430514a22fff589eb41"
+                  },
+    "host":  {
+                 "os":  "Microsoft Windows 11 Pro Education 10.0.26300 build 26300",
+                 "cpu":  "Intel(R) Core(TM) i3-8145U CPU @ 2.10GHz",
+                 "cores_logical":  "2/4",
+                 "ram_gb":  "7.9",
+                 "gpus":  "Intel(R) UHD Graphics 620 (no NVIDIA device)"
+             },
+    "build_flags":  {
+                        "cargo_incremental":  "0",
+                        "rustflags":  "\u003cunset\u003e",
+                        "cargo_encoded_rustflags":  "\u003cunset\u003e",
+                        "cargo_build_target":  "\u003cunset\u003e",
+                        "device_arch_flag":  "--arch sm_86",
+                        "target_triple":  "x86_64-pc-windows-msvc",
+                        "clean_build_rule":  "each build: fresh empty CARGO_TARGET_DIR, CARGO_INCREMENTAL=0, prior pipeline outputs wiped"
+                    },
+    "builds":  {
+                   "build1":  {
+                                  "command":  "cargo oxide build affine_i32 --arch sm_86",
+                                  "working-directory":  "<REPO>\\cuda-oxide",
+                                  "CARGO_TARGET_DIR":  "<BOUNTY_ROOT>\\targets\\clean1   (created empty; wiped before build)",
+                                  "CARGO_INCREMENTAL":  "0",
+                                  "start":  "2026-12-25 19:35:39",
+                                  "end":  "2026-12-25 19:49:45",
+                                  "duration-seconds":  "846",
+                                  "exit-code":  "0",
+                                  "source-tree-sha256-pre":  "9fa91aed54d8492b325f11961658387f8b408209e72f46481ca3fbd27d8ef413",
+                                  "source-tree-sha256-post":  "9fa91aed54d8492b325f11961658387f8b408209e72f46481ca3fbd27d8ef413",
+                                  "source-stable-across-build":  "True"
+                              },
+                   "build2":  {
+                                  "command":  "cargo oxide build affine_i32 --arch sm_86",
+                                  "working-directory":  "<REPO>\\cuda-oxide",
+                                  "CARGO_TARGET_DIR":  "<BOUNTY_ROOT>\\targets\\clean2   (created empty; wiped before build)",
+                                  "CARGO_INCREMENTAL":  "0",
+                                  "start":  "2026-12-25 19:51:16",
+                                  "end":  "2026-12-25 19:59:32",
+                                  "duration-seconds":  "496",
+                                  "exit-code":  "0",
+                                  "source-tree-sha256-pre":  "9fa91aed54d8492b325f11961658387f8b408209e72f46481ca3fbd27d8ef413",
+                                  "source-tree-sha256-post":  "9fa91aed54d8492b325f11961658387f8b408209e72f46481ca3fbd27d8ef413",
+                                  "source-stable-across-build":  "True"
+                              }
+               },
+    "determinism":  {
+                        "raw_byte_comparison":  "ALL_ARTIFACTS_BYTE_IDENTICAL",
+                        "comparison_file":  "evidence/compare/raw-comparison-build1-vs-build2.txt",
+                        "method":  "byte-for-byte comparison of the three pipeline outputs first; sha-256 recorded; no normalization or filtering applied"
+                    },
+    "runtime_evidence":  "NOT RUN - no NVIDIA GPU on the build host (Intel UHD Graphics 620 only); kernel execution is out of scope per bounty terms (offline/synthetic only)",
+    "negative_controls":  "evidence/controls/summary.tsv (verifier must PASS baseline and REJECT all three mutations)",
+    "verification":  "run verify-artifact.ps1 from this directory (self-contained; exit 0 = PASS, exit 1 = REJECT)",
+    "ai_disclosure":  "This bounty submission was prepared with AI assistance (OpenCode agent) under the contributor\u0027s supervision, as required by issue #365."
+}

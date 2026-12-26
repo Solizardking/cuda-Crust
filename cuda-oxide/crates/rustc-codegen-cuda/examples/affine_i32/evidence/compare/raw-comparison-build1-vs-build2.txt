@@ -1,0 +1,7 @@
+# RAW byte comparison: build1 vs build2 (byte-for-byte, no normalization, no filtering)
+# columns: file<TAB>bytes(build1)<TAB>bytes(build2)<TAB>sha256(build1)<TAB>sha256(build2)<TAB>byte-compare
+affine_i32.ptx	2067	2067	b140c0f148e11db05dba8ff4bdeccfb97caafdafeaa6b06a54c6e4e334817f55	b140c0f148e11db05dba8ff4bdeccfb97caafdafeaa6b06a54c6e4e334817f55	IDENTICAL
+affine_i32.ll	6135	6135	66e76177425cb5c72f156895014ed6b5d2b9d09a3d90c188fd6d247a9c3f4987	66e76177425cb5c72f156895014ed6b5d2b9d09a3d90c188fd6d247a9c3f4987	IDENTICAL
+affine_i32.opt.ll	4386	4386	cf23ff9f004c2ba85913284e42509d53df7c46df5dcc781e02f85b1d411dca42	cf23ff9f004c2ba85913284e42509d53df7c46df5dcc781e02f85b1d411dca42	IDENTICAL
+
+# verdict: ALL_ARTIFACTS_BYTE_IDENTICAL

@@ -1,0 +1,3 @@
+label: build0-smoke (reference only, NOT one of the two official clean builds)
+note: first smoke build, default target dir (examples/affine_i32/target), warm toolchain
+command: cargo oxide build affine_i32 --arch sm_86

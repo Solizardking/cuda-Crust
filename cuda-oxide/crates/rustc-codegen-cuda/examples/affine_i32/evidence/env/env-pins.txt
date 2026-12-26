@@ -1,0 +1,93 @@
+captured-at: 2026-12-25 19:33:33 +01:00
+
+== repository ==
+repo-root: <REPO>
+git-head: 42786cc8aaf83bbaa2dafc9eedb1a82eb366f88e
+git-head-full: 42786cc8aaf83bbaa2dafc9eedb1a82eb366f88e
+git-status:
+  ?? cuda-oxide/crates/rustc-codegen-cuda/examples/affine_i32/
+windows.yml sha256: efad3398702f6e210183fdd2bfccf433c575ab99652f3430514a22fff589eb41
+
+== rust toolchain ==
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo: cargo 1.99.1 (5f94df478 2026-08-27)
+rustup-active: stable-x86_64-pc-windows-msvc (default)
+RUSTUP_TOOLCHAIN(env): <unset>
+rust-toolchain.toml sha256: a52fb5c97a2974a9af3581cc779d0763e89f7cd025b5343530f597be742cc8a9
+rust-toolchain.toml content: [toolchain]
+channel = "1.99.1"
+components = [
+    "rust-src",
+    "rustc-dev",
+    "rust-analyzer",
+    "clippy",
+    "rustfmt",
+    "llvm-tools",
+]
+
+== MSVC / Windows SDK ==
+cl: Microsoft (R) C/C++ Optimizing Compiler Version 19.44.35230 for x64
+vswhere: Visual Studio Build Tools 2022
+vs-path: C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools
+vs-version: 17.14.47
+winsdk-kit-root: C:\Program Files (x86)\Windows Kits\10\
+winsdk-installed-versions:
+  10.0.26100.0
+
+== LLVM (pinned 23.1.6) ==
+llc: LLVM (http://llvm.org/): |   LLVM version 23.1.6 |   Optimized build.
+lld-link: LLD 23.1.6 (https://github.com/llvm/llvm-project 5b10d2d74929eae78912771222c9855af97496f4)
+llc.exe sha256:        6a590ca2ac2244363b9f4b8262b0f494a4d5442f7e9d01ce955f20eef7d64da4
+opt.exe sha256:        3f7a29f767924d60c8dc3b868e277fabcfe64c2f96e63ad41c02bda0ffb06f76
+lld-link.exe sha256:   89f2d0a22ee690ded87a59c396ab38139dde7efe56a749e6b3ea21490af692ce
+clang.exe sha256:      0d1fb4523a41c8ec722cdb72909a0a8fff1343700125b3f11d5cf83063a4d7e3
+libclang.dll sha256:   a7d2bdc706e238f8ccfe2bc23d2d7c24a1133abec2f1f1f6f5882c04bfd4d9b9
+
+== CUDA toolkit (pinned 13.3.1 redist / nvcc 13.3 V13.3.73) ==
+nvcc: Cuda compilation tools, release 13.3, V13.3.73
+nvcc.exe sha256:       92d993c6e7025e1597d0d895e65e8658f5f1d41576a477656647a7eece2cd35f
+ptxas.exe sha256:      86b2ff48655c55f1547edc59b503d39a62aa5c71745b7ecf6be526c29af0b693
+libdevice.10.bc sha256: b24f8b6cc2f5d459901f7fca81d72c9732b5a405b6d7d157475bb62cf5173142
+
+== libffi (pinned 3.8.2) ==
+ffi.lib sha256:        82dc2e500cdf633786245ade4a4a495dcb0b5d2e2ab7e590945e29cef74a951f
+libffi-8.dll sha256:   7fe8da97e4ca5d0f9c5882196068b47e7abb53aa0316eea4f286177b893713c9
+
+== environment variables (as active during builds) ==
+CUDA_PATH = <BOUNTY_ROOT>\deps\cuda
+CUDA_HOME = <BOUNTY_ROOT>\deps\cuda
+CUDA_TOOLKIT_PATH = <BOUNTY_ROOT>\deps\cuda
+LIBCLANG_PATH = <BOUNTY_ROOT>\deps\llvm\bin
+CUDA_OXIDE_LLC = <BOUNTY_ROOT>\deps\llvm\bin\llc.exe
+CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER = <BOUNTY_ROOT>\deps\llvm\bin\lld-link.exe
+LIBFFI_LIB_DIR = <BOUNTY_ROOT>\deps\libffi\lib
+LIBFFI_BIN_DIR = <BOUNTY_ROOT>\deps\libffi\bin
+CARGO_INCREMENTAL = 0
+CARGO_ENCODED_RUSTFLAGS = <unset>
+RUSTFLAGS = <unset>
+CARGO_BUILD_TARGET = <unset>
+
+== built tool binaries ==
+cargo-oxide.exe sha256: ba064417a002a9a6d94ad38377ed05de68f2753608b7e82f140218a89016d00a
+cargo-oxide --version: cargo-oxide 0.5.0
+backend-dll: <REPO>\cuda-oxide\crates\rustc-codegen-cuda\target\x86_64-pc-windows-msvc\release\rustc_codegen_cuda.dll
+  sha256: 441872205949f7dba60f0bd871e57330363759612316641d3a50787b729abf1b
+  mtime:  2026-12-25 14:08:31
+backend-dll: <HOME>\.cargo\cuda-oxide\rustc_codegen_cuda.dll
+  sha256: 441872205949f7dba60f0bd871e57330363759612316641d3a50787b729abf1b
+  mtime:  2026-12-25 14:08:31
+
+== example inputs ==
+Cargo.toml sha256: 6b0f8336805e38c20f5a94af41de99a97096d6ad3da292304352ed9f956f27d4
+Cargo.lock sha256: 21c760a74876bdc53768a9205d7adb955e922a3f596b9f4efde06147b1306c98
+src\main.rs sha256: 23688346e43735bf2e9099d865f0a22ba30c8fd4981472f560c7d935699ff3a8
+
+== host ==
+os: Microsoft Windows 11 Pro Education 10.0.26300 build 26300
+os-display-version: 26H2
+cpu: Intel(R) Core(TM) i3-8145U CPU @ 2.10GHz
+cores/logical: 2/4
+ram-gb: 7.9
+gpus:
+  Intel(R) UHD Graphics 620
+gpu-note: no NVIDIA device present - runtime kernel execution evidence is NOT possible on this host (stays "not run").

@@ -1,0 +1,7 @@
+# gate: spdx-headers
+# script: cuda-oxide/scripts/check-spdx-headers.sh
+# exit-code: 0
+# duration-seconds: 1367
+# run-at: 2026-12-25 20:45:18
+# result: PASS
+OK: every in-scope source file carries the standard SPDX header.

@@ -1,0 +1,20 @@
+[package]
+name = "affine_i32"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+# Mark as standalone crate (not part of parent workspace)
+[workspace]
+
+# Minimal benign integer kernel: out[i] = in[i] * SCALE + OFFSET.
+#
+# This crate exists to give the CUDA-03 reproducible-PTX provenance work a
+# small, self-contained, GPU-less-buildable subject: it is compiled twice from
+# clean checkouts at a pinned revision and the emitted PTX is compared
+# byte-for-byte. See the module documentation in src/main.rs.
+
+[dependencies]
+cuda-device = { path = "../../../cuda-device" }
+cuda-host = { path = "../../../cuda-host" }
+cuda-core = { path = "../../../../../cuda-core" }

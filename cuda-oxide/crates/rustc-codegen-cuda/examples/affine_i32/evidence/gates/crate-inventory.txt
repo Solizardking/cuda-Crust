@@ -1,0 +1,7 @@
+# gate: crate-inventory
+# script: cuda-oxide/scripts/check-crate-inventory.sh
+# exit-code: 0
+# duration-seconds: 1
+# run-at: 2026-12-25 20:45:23
+# result: PASS
+OK: all 37 workspace members are listed in README.md's Crate Overview and cuda-oxide-book/compiler/architecture-overview.md's Crate Map.

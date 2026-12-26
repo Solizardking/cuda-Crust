@@ -1,0 +1,16 @@
+warning: user-defined alias `oxide` is shadowing an external subcommand found at `<HOME>\.cargo\bin\cargo-oxide.exe`
+  |
+  = note: this was previously accepted but will become a hard error in the future; see <https://github.com/rust-lang/cargo/issues/10049>
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running `<BOUNTY_ROOT>\targets\clean2\debug\cargo-oxide.exe build affine_i32 --arch sm_80`
+Building rustc-codegen-cuda backend...
+    Finished `release` profile [optimized] target(s) in 0.48s
+✓ Backend built: <REPO>\cuda-oxide\crates/rustc-codegen-cuda\target\x86_64-pc-windows-msvc\release\rustc_codegen_cuda.dll
+=========================================
+RUSTC-CODEGEN-CUDA BUILD: affine_i32
+=========================================
+
+Building affine_i32...
+
+   Compiling affine_i32 v0.1.0 (<REPO>\cuda-oxide\crates\rustc-codegen-cuda\examples\affine_i32)
+    Finished `release` profile [optimized] target(s) in 1.36s

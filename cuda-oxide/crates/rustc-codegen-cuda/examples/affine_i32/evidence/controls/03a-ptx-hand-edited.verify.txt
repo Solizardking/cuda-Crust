@@ -1,0 +1,14 @@
+verify: <REPO>\cuda-oxide\crates\rustc-codegen-cuda\examples\affine_i32\manifest.json
+  [OK]   git HEAD is the pinned revision
+  [OK]   source tree sha256 (example + local crates)
+  [FAIL] artifact affine_i32.ptx sha256
+         expected: b140c0f148e11db05dba8ff4bdeccfb97caafdafeaa6b06a54c6e4e334817f55
+         got:      482fc998e56288f62a8e130eb8fb670bb3c3b9c8ef03e6a5abd457675584e6ef
+  [OK]   artifact affine_i32.ll sha256
+  [OK]   artifact affine_i32.opt.ll sha256
+  [OK]   PTX .target architecture
+  [OK]   PTX .version
+  [FAIL] PTX embeds affine mad instruction = mad.lo.s32 	%r9, %r8, 3, 7;
+         expected: mad.lo.s32 	%r9, %r8, 3, 7;
+         got:      <absent>
+VERDICT: REJECT (2 check(s) failed)
