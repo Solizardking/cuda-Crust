@@ -1,0 +1,132 @@
+{
+  "experiment": "CUDA-02",
+  "reference_repository": "https://github.com/Solizardking/cuda-Crust",
+  "reference_commit": "42786cc8aaf83bbaa2dafc9eedb1a82eb366f88e",
+  "inputs_sha256": {
+    "division.cu": "92015511bf7766ccad2fb0a2a46ab124afd2c498702943b0723bf71757dce55e",
+    "division.rs": "9bb5260d5fa20331ef0b9f998f5b65a99da391fe381e3f674bd4af4624024a43",
+    "oracle.py": "21f2e25a4d1a17aed66e469c529159f0149d45f33f9896972308036a0d31dbbf",
+    "compile_ptx.py": "5318e8d6e241c9d4c5b05108489dbd568f990a7d3d464dc0b3d0f127e907f766",
+    "correction.py": "2204c33f7ab1673d58b0b31fd8fca23e626c83da6b449aa53eaf49dc7d228288",
+    "replay.py": "fcc6691d21beb063a675140eeaa3504034f98b278c3e13271be0611e542d8a86"
+  },
+  "host": {
+    "os": "Windows NT 10.0.26300 AMD64",
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900KF",
+    "python": "CPython 3.12.10",
+    "compiler": "g++ (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.1.0",
+    "target": "x86_64-w64-mingw32",
+    "flags": [
+      "-std=c++20",
+      "-O2",
+      "-fno-fast-math",
+      "-ffp-contract=off",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-x",
+      "c++"
+    ],
+    "rustc": [
+      "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+      "binary: rustc",
+      "commit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea",
+      "commit-date: 2026-08-18",
+      "host: x86_64-pc-windows-gnu",
+      "release: 1.98.0",
+      "LLVM version: 22.1.8"
+    ],
+    "rust_flags": [
+      "--edition=2024",
+      "-Dwarnings",
+      "-C",
+      "opt-level=2"
+    ]
+  },
+  "cpu": {
+    "inclusive_domain": [
+      -2048,
+      2048
+    ],
+    "count": 4097,
+    "encoding_mismatches": 0,
+    "exact_results": 820,
+    "bound": "1/32768",
+    "bound_violations": 0,
+    "maximum_absolute_error": "1/40960",
+    "rejected_bound": "1/65536",
+    "rejected_bound_violations": 272,
+    "counterexample": {
+      "x": 2046,
+      "word": "4419799a",
+      "exact": "6139/10",
+      "observed": "5029069/8192",
+      "absolute_error": "1/40960"
+    },
+    "words_sha256": "af7d02f14583f5be63438f1e00f13c6e5f5fd4f3bf2e6c1cd518682171f77c4a"
+  },
+  "rust_host_matches_all_words": true,
+  "cuda_cpp": {
+    "compiler": "NVRTC 12.8",
+    "build": "12.8.61 / CL-35404655",
+    "library_sha256": "ec2a860422b7d0396b45c29a1848faecc3788041ba52f166f0fc52c1b47e8245",
+    "flags": [
+      "--std=c++17",
+      "--gpu-architecture=compute_75",
+      "--prec-div=true",
+      "--ftz=false",
+      "--fmad=false"
+    ],
+    "ptx_sha256": "5ddaa12f894b219351d04c585e63a0dd2152bb3bd7b213ccf28fb3a4c71b0c22",
+    "ptx_isa": "8.7",
+    "entry": "bounded_division",
+    "observed_instruction": "div.rn.f32"
+  },
+  "conditional_model": {
+    "reciprocal": "13421773/134217728",
+    "corrected_disagreements": 0,
+    "shortcut_disagreements": 813,
+    "shortcut_bound_violations": 136,
+    "shortcut_maximum_error": "3/81920",
+    "first_shortcut_violation": {
+      "x": -2044,
+      "target": "-6131/10",
+      "shortcut": "-10045031/16384",
+      "corrected": "-5022515/8192",
+      "shortcut_absolute_error": "3/81920"
+    }
+  },
+  "assembly": {
+    "target": "sm_75",
+    "optimization": "-O3",
+    "cubin_sha256": "911210ca516aa594b3fd2a433c2ebb7512651a149af146fcea97a411612b8d1e",
+    "observed_fragment": {
+      "0080": "IMAD.MOV.U32 R4, RZ, RZ, 0x3dcccccd",
+      "0090": "BSSY B1, 0x180",
+      "00a0": "IMAD R2, R0, R3, -0x17ff",
+      "00b0": "IMAD.MOV.U32 R3, RZ, RZ, 0x41200000",
+      "00c0": "I2F R2, R2",
+      "00d0": "FFMA R3, R4, -R3, 1",
+      "00e0": "FFMA R3, R3, R4, 0.10000000149011611938",
+      "00f0": "FCHK P0, R2, 10",
+      "0100": "FFMA R4, R2, R3, RZ",
+      "0110": "FFMA R5, R4, -10, R2",
+      "0120": "FFMA R5, R3, R5, R4",
+      "0130": "@!P0 BRA 0x170",
+      "0140": "MOV R8, 0x160",
+      "0150": "CALL.REL.NOINC 0x1c0",
+      "0160": "IMAD.MOV.U32 R5, RZ, RZ, R4",
+      "0170": "BSYNC B1",
+      "0180": "IMAD.MOV.U32 R3, RZ, RZ, 0x4",
+      "0190": "IMAD.WIDE.U32 R2, R0, R3, c[0x0][0x160]",
+      "01a0": "STG.E.SYS [R2], R5"
+    }
+  },
+  "assembly_tools": {
+    "ptxas": "12.8.61 / CL-35404655",
+    "cuobjdump": "12.8.55 / CL-35351055"
+  },
+  "oxide_device_compiled": false,
+  "gpu_executed": false,
+  "contribution": "AI-assisted by OpenAI Codex (GPT-6)."
+}

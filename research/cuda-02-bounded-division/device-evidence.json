@@ -1,0 +1,62 @@
+{
+  "checked_utc": "2026-12-25 10:21:07 UTC",
+  "identical_process_runs": 2,
+  "scope": "Supplemental local observation on one device of a freshly assembled SM 12.0 CUDA C++ cubin",
+  "source": "42786cc8aaf83bbaa2dafc9eedb1a82eb366f88e",
+  "ptx_sha256": "5ddaa12f894b219351d04c585e63a0dd2152bb3bd7b213ccf28fb3a4c71b0c22",
+  "nvrtc": "12.8",
+  "ptxas": "Build cuda_12.8.r12.8/compiler.35404655_0",
+  "assembler_args": [
+    "-arch=sm_120",
+    "-O3"
+  ],
+  "cubin_sha256": "84c4c7abc08acd909a872874d21ade8bb50ccd90734ea64c3c751cc7d01bd958",
+  "device": "NVIDIA GeForce RTX 5090",
+  "driver": "610.88",
+  "api_version": 13030,
+  "launches": [
+    {
+      "blocks": 17,
+      "threads": 256,
+      "excess_lanes": 255,
+      "prefix_untouched_words": 32,
+      "suffix_untouched_words": 287,
+      "canary": "7fc01234"
+    },
+    {
+      "blocks": 33,
+      "threads": 128,
+      "excess_lanes": 127,
+      "prefix_untouched_words": 32,
+      "suffix_untouched_words": 287,
+      "canary": "ffc05678"
+    }
+  ],
+  "device_words_unchanged_across_shapes": true,
+  "matches_cpu": true,
+  "oracle": {
+    "inclusive_domain": [
+      -2048,
+      2048
+    ],
+    "count": 4097,
+    "encoding_mismatches": 0,
+    "exact_results": 820,
+    "bound": "1/32768",
+    "bound_violations": 0,
+    "maximum_absolute_error": "1/40960",
+    "rejected_bound": "1/65536",
+    "rejected_bound_violations": 272,
+    "counterexample": {
+      "x": 2046,
+      "word": "4419799a",
+      "exact": "6139/10",
+      "observed": "5029069/8192",
+      "absolute_error": "1/40960"
+    },
+    "words_sha256": "af7d02f14583f5be63438f1e00f13c6e5f5fd4f3bf2e6c1cd518682171f77c4a"
+  },
+  "limits": "This does not test the reference SM 7.5 binary or the Rust device adapter. It does not establish branch selection, general hardware semantics, or behavior outside this domain.",
+  "disclosure": "AI-assisted with OpenAI Codex (GPT-6).",
+  "how_to_repeat": "python -I -B verify_device.py"
+}
